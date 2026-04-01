@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Agriculture & Leaf Disease Detection</title>
+    <link rel="stylesheet" href="/static/styles.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+</head>
+<body>
+    <!-- NAVBAR -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-logo">
+                <i class="bi bi-sprout"></i>
+                <span>AgriLeaf Pro</span>
+            </div>
+            <div class="nav-info">
+                <span class="status-badge">
+                    <span class="status-dot"></span>
+                    System Online
+                </span>
+            </div>
+        </div>
+    </nav>
+
+    <!-- HERO SECTION -->
+    <section class="hero">
+        <div class="hero-content">
+            <div class="hero-text">
+                <h1>Smart Agriculture & Disease Detection</h1>
+                <p>AI-powered solutions for modern farming: Detect plant diseases and optimize crop selection</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- MAIN CONTENT -->
+    <div class="container">
+        <!-- TAB NAVIGATION -->
+        <div class="tabs-header">
+            <button class="tab-button active" data-tab="disease" onclick="switchTab('disease')">
+                <i class="bi bi-virus2"></i>
+                <span>Leaf Disease Detection</span>
+            </button>
+            <button class="tab-button" data-tab="crop" onclick="switchTab('crop')">
+                <i class="bi bi-plant"></i>
+                <span>Crop Recommendation</span>
+            </button>
+        </div>
+
+        <!-- TAB CONTENT -->
+        <div class="tabs-content">
+            <!-- DISEASE DETECTION TAB -->
+            <div id="disease" class="tab-content active">
+                <div class="tab-inner">
+                    <h2>🍃 Leaf Disease Detection</h2>
+                    <p class="tab-description">
+                        Upload a high-quality image of a plant leaf to detect diseases, assess severity, and receive treatment recommendations.
+                    </p>
+
+                    <div class="form-section">
+                        <!-- IMAGE UPLOAD -->
+                        <div class="upload-area" id="uploadArea">
+                            <input type="file" id="imageInput" accept="image/*" style="display: none;">
+                            <div class="upload-icon">
+                                <i class="bi bi-cloud-arrow-up"></i>
+                            </div>
+                            <h3>Drag & drop your leaf image here</h3>
+                            <p>or</p>
+                            <button class="btn btn-primary" onclick="document.getElementById('imageInput').click()">
+                                Choose Image
+                            </button>
+                            <p class="upload-hint">Supported formats: JPG, PNG, WebP (Max 10MB)</p>
+                        </div>
+
+                        <!-- IMAGE PREVIEW -->
+                        <div id="imagePreview" class="image-preview" style="display: none;">
+                            <img id="previewImg" src="" alt="Preview">
+                            <button class="btn-close" onclick="resetImageUpload()">✕</button>
+                        </div>
+
+                        <!-- ANALYZE BUTTON -->
+                        <div id="analyzeSection" style="display: none;">
+                            <button class="btn btn-success btn-large" onclick="analyzeDiseaseImage()">
+                                <i class="bi bi-search"></i>
+                                Analyze Image
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- DISEASE RESULTS -->
+                    <div id="diseaseResults" class="results-section" style="display: none;">
+                        <div class="result-card">
+                            <div class="result-header">
+                                <h3>🔍 Analysis Results</h3>
+                                <span class="timestamp" id="analysisTimestamp"></span>
+                            </div>
+
+                            <div class="result-grid">
+                                <div class="result-item">
+                                    <label>Disease Detected</label>
+                                    <p id="diseaseDetected" class="result-value">-</p>
+                                </div>
+                                <div class="result-item">
+                                    <label>Disease Name</label>
+                                    <p id="diseaseName" class="result-value">-</p>
+                                </div>
+                                <div class="result-item">
+                                    <label>Disease Type</label>
+                                    <p id="diseaseType" class="result-value">-</p>
+                                </div>
+                                <div class="result-item">
+                                    <label>Severity Level</label>
+                                    <p id="diseaseSeverity" class="result-value">-</p>
+                                </div>
+                                <div class="result-item">
+                                    <label>Confidence Score</label>
+                                    <p id="diseaseConfidence" class="result-value">-</p>
+                                </div>
+                            </div>
+
+                            <div class="result-section">
+                                <h4>📋 Symptoms Observed</h4>
+                                <ul id="symptomsList" class="list-styled"></ul>
+                            </div>
+
+                            <div class="result-section">
+                                <h4>⚠️ Possible Causes</h4>
+                                <ul id="causesList" class="list-styled"></ul>
+                            </div>
+
+                            <div class="result-section">
+                                <h4>💊 Treatment Recommendations</h4>
+                                <div id="treatmentList" class="treatment-list"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- LOADING SPINNER -->
+                    <div id="diseaseLoading" class="loading-spinner" style="display: none;">
+                        <div class="spinner"></div>
+                        <p>Analyzing image...</p>
+                    </div>
+
+                    <!-- ERROR MESSAGE -->
+                    <div id="diseaseError" class="error-alert" style="display: none;"></div>
+                </div>
+            </div>
+
+            <!-- CROP RECOMMENDATION TAB -->
+            <div id="crop" class="tab-content">
+                <div class="tab-inner">
+                    <h2>🌾 Crop Recommendation System</h2>
+                    <p class="tab-description">
+                        Enter your soil nutrients and climate data to get personalized crop recommendations optimized for your farm conditions.
+                    </p>
+
+                    <div class="form-section">
+                        <form id="cropForm" onsubmit="predictCrop(event)">
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="nitrogen">
+                                        <i class="bi bi-droplet"></i>
+                                        Nitrogen (N)
+                                    </label>
+                                    <input type="number" id="nitrogen" name="N" step="0.1" placeholder="Enter N value" required>
+                                    <small>Nitrogen content in soil (mg/kg)</small>
+                                </div>
+                                <div class="form-group">
+                                    <label for="potassium">
+                                        <i class="bi bi-droplet"></i>
+                                        Potassium (K)
+                                    </label>
+                                    <input type="number" id="potassium" name="K" step="0.1" placeholder="Enter K value" required>
+                                    <small>Potassium content in soil (mg/kg)</small>
+                                </div>
+                                <div class="form-group">
+                                    <label for="phosphorus">
+                                        <i class="bi bi-droplet"></i>
+                                        Phosphorus (P)
+                                    </label>
+                                    <input type="number" id="phosphorus" name="P" step="0.1" placeholder="Enter P value" required>
+                                    <small>Phosphorus content in soil (mg/kg)</small>
+                                </div>
+                            </div>
+
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="temperature">
+                                        <i class="bi bi-thermometer"></i>
+                                        Temperature
+                                    </label>
+                                    <input type="number" id="temperature" name="temperature" step="0.1" placeholder="Enter temperature" required>
+                                    <small>Average temperature (°C)</small>
+                                </div>
+                                <div class="form-group">
+                                    <label for="humidity">
+                                        <i class="bi bi-cloud-rain"></i>
+                                        Humidity
+                                    </label>
+                                    <input type="number" id="humidity" name="humidity" step="0.1" placeholder="Enter humidity" required>
+                                    <small>Relative humidity (%)</small>
+                                </div>
+                                <div class="form-group">
+                                    <label for="ph">
+                                        <i class="bi bi-graph-up"></i>
+                                        pH Level
+                                    </label>
+                                    <input type="number" id="ph" name="ph" step="0.1" min="0" max="14" placeholder="Enter pH value" required>
+                                    <small>Soil pH (0-14)</small>
+                                </div>
+                            </div>
+
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="rainfall">
+                                        <i class="bi bi-cloud-rain"></i>
+                                        Rainfall
+                                    </label>
+                                    <input type="number" id="rainfall" name="rainfall" step="0.1" placeholder="Enter rainfall" required>
+                                    <small>Annual rainfall (mm)</small>
+                                </div>
+                            </div>
+
+                            <button type="submit" class="btn btn-success btn-large">
+                                <i class="bi bi-search"></i>
+                                Get Crop Recommendation
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- CROP RESULTS -->
+                    <div id="cropResults" class="results-section" style="display: none;">
+                        <div class="result-card">
+                            <div class="result-header">
+                                <h3>✅ Recommended Crop</h3>
+                            </div>
+
+                            <div class="crop-result">
+                                <div class="crop-icon">
+                                    <i class="bi bi-plant"></i>
+                                </div>
+                                <h2 id="recommendedCrop" class="crop-name">-</h2>
+                                <p class="crop-description" id="cropDescription">This crop is well-suited for your soil and climate conditions.</p>
+                            </div>
+
+                            <div class="crop-info">
+                                <h4>Cultivation Parameters:</h4>
+                                <div class="crop-params">
+                                    <div class="param">
+                                        <span class="param-icon">🌡️</span>
+                                        <div>
+                                            <strong>Temperature</strong>
+                                            <p id="paramTemp">-</p>
+                                        </div>
+                                    </div>
+                                    <div class="param">
+                                        <span class="param-icon">💧</span>
+                                        <div>
+                                            <strong>Humidity</strong>
+                                            <p id="paramHumidity">-</p>
+                                        </div>
+                                    </div>
+                                    <div class="param">
+                                        <span class="param-icon">🧪</span>
+                                        <div>
+                                            <strong>Soil pH</strong>
+                                            <p id="paramPh">-</p>
+                                        </div>
+                                    </div>
+                                    <div class="param">
+                                        <span class="param-icon">☔</span>
+                                        <div>
+                                            <strong>Rainfall</strong>
+                                            <p id="paramRainfall">-</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="action-buttons">
+                                <button class="btn btn-secondary" onclick="resetCropForm()">
+                                    <i class="bi bi-arrow-clockwise"></i>
+                                    Try Another Prediction
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- LOADING SPINNER -->
+                    <div id="cropLoading" class="loading-spinner" style="display: none;">
+                        <div class="spinner"></div>
+                        <p>Calculating best crop for your conditions...</p>
+                    </div>
+
+                    <!-- ERROR MESSAGE -->
+                    <div id="cropError" class="error-alert" style="display: none;"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- FOOTER -->
+    <footer class="footer">
+        <div class="footer-content">
+            <p>&copy; 2024 Smart Agriculture & Leaf Disease Detection System. All rights reserved.</p>
+            <p>Powered by AI for sustainable farming</p>
+        </div>
+    </footer>
+
+    <script src="/static/script.js"></script>
+</body>
+</html>
