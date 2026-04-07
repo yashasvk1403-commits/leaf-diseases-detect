@@ -55,3 +55,4 @@ Media/*
 *.mp4
 *.avi
 *.mov
+.env.example
