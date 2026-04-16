@@ -5,6 +5,7 @@ python-dotenv>=1.0.0
 # Additional professional dependencies
 pathlib2>=2.3.7
 typing-extensions>=4.8.0
+fpdf>=1.7.2
 
 # API dependencies
 fastapi>=0.116.1
@@ -25,6 +26,3 @@ scikit-learn>=1.3.0
 requests>=2.31.0
 
 python-multipart
-
-# Frontend dependencies
-streamlit
